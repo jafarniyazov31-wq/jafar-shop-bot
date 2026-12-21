@@ -1,5 +1,6 @@
 
 import asyncio
+import os
 import logging
 import sqlite3
 
@@ -7,7 +8,9 @@ from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart
 from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton
 
-TOKEN = "BOT_TOKEN"
+TOKEN = os.getenv("BOT_TOKEN")
+if not TOKEN:
+    raise RuntimeError("BOT_TOKEN topilmadi!")
 ADMIN_IDS = [8945789723]
 
 logging.basicConfig(level=logging.INFO)
