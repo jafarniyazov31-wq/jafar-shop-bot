@@ -5,12 +5,13 @@ import logging
 import sqlite3
 
 from aiogram import Bot, Dispatcher, F
-from aiogram.filters import CommandStart
+from aiogram.filters import CommandStart, Command
 from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton
 
 TOKEN = os.getenv("BOT_TOKEN")
 if not TOKEN:
     raise RuntimeError("BOT_TOKEN topilmadi!")
+
 ADMIN_IDS = [8945789723]
 
 logging.basicConfig(level=logging.INFO)
@@ -19,13 +20,34 @@ bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
 db = sqlite3.connect("vexon.db")
+
 db.execute("""
 CREATE TABLE IF NOT EXISTS users (
     user_id INTEGER PRIMARY KEY,
     balance INTEGER DEFAULT 0,
-    blocked INTEGER DEFAULT 0
+    blocked INTEGER DEFAULT 0,
+    first_name TEXT DEFAULT '',
+    username TEXT DEFAULT ''
 )
 """)
+
+# Eski bazaga yangi ustunlarni qo'shish
+columns = [
+    row[1] for row in db.execute(
+        "PRAGMA table_info(users)"
+    ).fetchall()
+]
+
+if "first_name" not in columns:
+    db.execute(
+        "ALTER TABLE users ADD COLUMN first_name TEXT DEFAULT ''"
+    )
+
+if "username" not in columns:
+    db.execute(
+        "ALTER TABLE users ADD COLUMN username TEXT DEFAULT ''"
+    )
+
 db.commit()
 
 menu = ReplyKeyboardMarkup(
@@ -53,12 +75,22 @@ admin_menu = ReplyKeyboardMarkup(
 
 @dp.message(CommandStart())
 async def start(message: Message):
-    user_id = message.from_user.id
+    user = message.from_user
+    user_id = user.id
 
-    db.execute(
-        "INSERT OR IGNORE INTO users(user_id) VALUES(?)",
-        (user_id,)
-    )
+    db.execute("""
+        INSERT INTO users (
+            user_id, first_name, username
+        )
+        VALUES (?, ?, ?)
+        ON CONFLICT(user_id) DO UPDATE SET
+            first_name = excluded.first_name,
+            username = excluded.username
+    """, (
+        user_id,
+        user.first_name or "",
+        user.username or ""
+    ))
     db.commit()
 
     blocked = db.execute(
@@ -102,7 +134,10 @@ async def deposit(message: Message):
 
 @dp.message(F.text == "👨‍💻 Adminga murojaat")
 async def support(message: Message):
-    await message.answer("Admin: @ADMIN_USERNAME")
+    await message.answer(
+        "👨‍💻 Admin bilan bog‘lanish:\n"
+        "👉 https://t.me/niiyazovv"
+    )
 
 
 @dp.message(F.text == "⭐ Stars")
@@ -125,7 +160,7 @@ async def games(message: Message):
     await message.answer("🎮 O‘yin donatlari — tez orada!")
 
 
-@dp.message(F.text == "/admin")
+@dp.message(Command("admin"))
 async def admin(message: Message):
     if message.from_user.id not in ADMIN_IDS:
         return
@@ -156,14 +191,30 @@ async def users(message: Message):
     if message.from_user.id not in ADMIN_IDS:
         return
 
-    rows = db.execute(
-        "SELECT user_id, balance FROM users ORDER BY user_id DESC LIMIT 20"
-    ).fetchall()
+    rows = db.execute("""
+        SELECT user_id, first_name, username, balance
+        FROM users
+        ORDER BY user_id DESC
+        LIMIT 20
+    """).fetchall()
+
+    if not rows:
+        await message.answer("Hozircha foydalanuvchilar yo‘q.")
+        return
 
     result = "👥 OXIRGI FOYDALANUVCHILAR\n\n"
 
-    for user_id, balance in rows:
-        result += f"ID: {user_id} | Balans: {balance}\n"
+    for user_id, first_name, username, balance in rows:
+        name = first_name or "Noma'lum"
+        user_name = f"@{username}" if username else "Username yo‘q"
+
+        result += (
+            f"👤 Ism: {name}\n"
+            f"📱 Username: {user_name}\n"
+            f"🆔 ID: {user_id}\n"
+            f"💰 Balans: {balance:,} so‘m\n"
+            f"━━━━━━━━━━━━━━\n"
+        )
 
     await message.answer(result)
 
