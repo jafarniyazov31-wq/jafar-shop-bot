@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEXON STORE</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:22px;
+ background:#101116;color:white;
+ font-family:Arial,sans-serif;
+}
+h1{font-size:27px;margin-bottom:5px}
+.sub{color:#999;margin-bottom:25px}
+.balance{
+ background:linear-gradient(135deg,#174c91,#10264b);
+ padding:22px;border-radius:18px;margin-bottom:22px;
+}
+.balance small{color:#d0dcf5}
+.balance h2{font-size:28px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.item{
+ background:#202127;border:1px solid #30313a;
+ padding:20px 12px;border-radius:16px;
+ color:white;text-align:center;
+}
+.emoji{font-size:32px;margin-bottom:12px}
+.item b{font-size:15px}
+.item p{font-size:11px;color:#999}
+button{
+ width:100%;border:0;border-radius:13px;
+ background:#2879db;color:white;
+ padding:15px;margin-top:18px;font-size:15px;
+}
+</style>
+</head>
+<body>
+<h1>⚡ VEXON STORE</h1>
+<p class="sub">Rasmiy do‘konimizga xush kelibsiz!</p>
+
+<div class="balance">
+<small>💰 MENING BALANSIM</small>
+<h2 id="balance">0 so‘m</h2>
+</div>
+
+<div class="grid">
+<div class="item" onclick="choose('Telegram Stars')">
+<div class="emoji">⭐</div><b>Telegram Stars</b>
+<p>Stars sotib olish</p>
+</div>
+<div class="item" onclick="choose('Premium')">
+<div class="emoji">💎</div><b>Premium</b>
+<p>Telegram Premium</p>
+</div>
+<div class="item" onclick="choose('Virtual raqam')">
+<div class="emoji">📱</div><b>Virtual raqam</b>
+<p>Raqamlar</p>
+</div>
+<div class="item" onclick="choose('O‘yin donati')">
+<div class="emoji">🎮</div><b>O‘yin donati</b>
+<p>O‘yin xizmatlari</p>
+</div>
+</div>
+
+<button onclick="contact()">👨‍💻 Adminga murojaat</button>
+
+<script>
+const tg=window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+function choose(name){
+ tg.showAlert(name+" — tez orada!");
+}
+function contact(){
+ tg.openTelegramLink("https://t.me/niiyazovv");
+}
+</script>
+</body>
+</html>
