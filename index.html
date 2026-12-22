@@ -9,6 +9,171 @@
 <style>
 *{box-sizing:border-box}
 body{
+ margin:0;background:#0b0b10;color:white;
+ font-family:Arial,sans-serif;padding:20px;
+ padding-bottom:90px
+}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:900;color:#a855f7}
+.online{color:#35e58b;font-size:12px}
+h2{margin-top:28px}
+.sub{color:#888;font-size:13px}
+.balance{
+ background:linear-gradient(120deg,#47117d,#17102d);
+ padding:20px;border-radius:18px;margin-top:20px
+}
+.balance small{color:#c9a5ff}
+.balance h1{margin:10px 0;font-size:28px}
+.section{margin-top:25px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{
+ background:#17171f;border:1px solid #292535;
+ border-radius:16px;padding:18px 12px;
+ text-align:center;cursor:pointer
+}
+.card:active{border-color:#a855f7}
+.emoji{font-size:32px;margin-bottom:10px}
+.card b{font-size:14px}
+.card p{font-size:11px;color:#999}
+.page{display:none}
+.page.active{display:block}
+.info{
+ background:#17171f;padding:16px;
+ border-radius:14px;margin:12px 0;
+ border:1px solid #292535
+}
+button{
+ background:#922de5;color:white;border:0;
+ padding:13px;border-radius:12px;
+ width:100%;font-weight:bold;margin-top:10px
+}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#15141c;border-top:1px solid #292535;
+ display:flex;justify-content:space-around;
+ padding:12px 4px
+}
+nav button{
+ background:transparent;color:#aaa;
+ width:auto;margin:0;padding:8px;font-size:12px
+}
+nav button.active{color:#c77aff}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">⚡ VEXON STORE</div>
+ <div class="online">● ONLINE</div>
+</header>
+
+<div id="home" class="page active">
+ <h2>Xush kelibsiz! 👋</h2>
+ <p class="sub">Kerakli xizmatni tanlang</p>
+
+ <div class="balance">
+  <small>💰 MENING BALANSIM</small>
+  <h1 id="balance">0 so‘m</h1>
+ </div>
+
+ <div class="section">
+  <h3>🛍 Do‘kon</h3>
+  <div class="grid">
+   <div class="card" onclick="choose('Telegram Stars')">
+    <div class="emoji">⭐</div><b>Telegram Stars</b>
+    <p>Stars xarid qilish</p>
+   </div>
+   <div class="card" onclick="choose('Telegram Premium')">
+    <div class="emoji">💎</div><b>Premium</b>
+    <p>Premium xizmat</p>
+   </div>
+   <div class="card" onclick="choose('Virtual raqam')">
+    <div class="emoji">📱</div><b>Virtual raqam</b>
+    <p>Raqamlar</p>
+   </div>
+   <div class="card" onclick="choose('O‘yin donati')">
+    <div class="emoji">🎮</div><b>O‘yin donati</b>
+    <p>O‘yin xizmatlari</p>
+   </div>
+  </div>
+ </div>
+
+ <div class="section">
+  <h3>📦 Buyurtmalar</h3>
+  <div class="info">
+   <p>Hozircha buyurtmalar yo‘q</p>
+   <p class="sub">Buyurtmalaringiz shu yerda ko‘rinadi.</p>
+  </div>
+  <h3>💸 Jami sarflangan pul</h3>
+  <div class="info"><h2 id="spent">0 so‘m</h2></div>
+ </div>
+</div>
+
+<div id="profile" class="page">
+ <h2>👤 Mening profilim</h2>
+ <div class="info">
+  <p class="sub">Foydalanuvchi</p>
+  <h3 id="name">Telegram foydalanuvchisi</h3>
+  <p id="username">@username</p>
+ </div>
+ <div class="info">
+  <p class="sub">Telegram ID</p>
+  <b id="userid">Aniqlanmadi</b>
+ </div>
+ <div class="info">
+  <p class="sub">💰 Balansim</p>
+  <h2 id="profileBalance">0 so‘m</h2>
+ </div>
+ <button onclick="contact()">💳 Hisobni to‘ldirish</button>
+ <button onclick="contact()">👨‍💻 Adminga murojaat</button>
+</div>
+
+<nav>
+ <button id="homeBtn" class="active" onclick="showPage('home')">🏠 Bosh sahifa</button>
+ <button onclick="showPage('profile')" id="profileBtn">👤 Profil</button>
+</nav>
+
+<script>
+const tg=window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+function showPage(page){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(page).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ document.getElementById(page+'Btn').classList.add('active');
+}
+
+function choose(name){
+ tg.showAlert(name+' bo‘limi tanlandi. Buyurtma berish tizimi keyingi bosqichda ulanadi.');
+}
+
+function contact(){
+ tg.openTelegramLink('https://t.me/niiyazovv');
+}
+
+const user=tg.initDataUnsafe?.user;
+if(user){
+ document.getElementById('name').textContent=
+  [user.first_name,user.last_name].filter(Boolean).join(' ');
+ document.getElementById('username').textContent=
+  user.username?'@'+user.username:'Username yo‘q';
+ document.getElementById('userid').textContent=user.id;
+}
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEXON STORE</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
  margin:0;padding:22px;
  background:#101116;color:white;
  font-family:Arial,sans-serif;
